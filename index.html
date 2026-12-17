@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed-in loss calculator</title>
+<meta name="claude:search" content="A free calculator for solar panel owners in the Netherlands that estimates how much money they lose each year by exporting solar power to the grid after net metering (saldering) ends in 2027. Available in English, Dutch and Spanish with a language switch. You enter your electricity price, feed-in compensation and yearly export and see the yearly loss and what using more solar power yourself saves. Sun-yellow header with a drawing of a house with solar panels and a power pylon, and a dark result panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#0f1113);--card:light-dark(#ffffff,#1a1d21);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5d636a,#9aa1a9);--line:light-dark(#e2e3e0,#2c3137);--sun:#ffc21a;--hero:light-dark(#ffc21a,#1d1a10);--heroink:light-dark(#15140c,#fff4cf);--dark:#15171a;--loss:#ff5a43;--self:light-dark(#1d6fd6,#5fa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.fig b{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--hero);color:var(--heroink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;flex-wrap:wrap}
+.brand{font:800 17px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+.langs{display:flex;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));border-radius:999px;padding:4px}
+.langs button{border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;min-height:36px;min-width:48px;padding:0 12px;border-radius:999px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--heroink);color:var(--hero)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:20px;padding-bottom:92px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;margin:0 0 14px;letter-spacing:-.01em}
+.hero p{margin:0;font-size:17px;max-width:54ch}
+.pic{border-radius:20px;background:light-dark(#ffe58a,#2a2614);padding:8px}
+.pic svg{display:block;width:100%;height:auto;max-height:300px}
+.pic text{font:600 15px Inter,sans-serif}
+.pic .k{stroke:var(--heroink)}.pic .kt{fill:var(--heroink)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:84px}.pic svg{max-height:220px}}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:-64px;padding-bottom:40px;align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 30px rgba(0,0,0,.08)}
+form{display:grid;gap:20px}
+.sample{font-size:14px;color:var(--mute);margin:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.f label{display:block;font-weight:600;margin-bottom:6px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.in:focus-within{border-color:var(--ink)}
+.in span{padding:0 14px;color:var(--mute);font-size:15px;white-space:nowrap}
+.in input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:600 20px "Inter Tight",Inter,sans-serif;padding:10px 14px;min-height:52px;outline:none}
+.in span+input{padding-left:0}
+details.help summary{font-size:14px;color:var(--mute);cursor:pointer;margin-top:6px;list-style:none;display:inline-block;min-height:24px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::before{content:"? ";font-weight:700}
+details.help p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+details.more{border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.more[open]>div{display:grid;gap:18px;padding-top:8px}
+button.link{border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:32px;padding:0}
+.private{font-size:13px;color:var(--mute);margin:0}
+.res{background:var(--dark);color:#fff;display:grid;gap:22px;border:1px solid light-dark(transparent,#2c3137)}
+@media(min-width:821px){.res{position:sticky;top:16px}}
+.res .lab{margin:0;color:#b9bec4;font-weight:500}
+.big{font-size:clamp(52px,8vw,80px);font-weight:800;color:var(--loss);margin:4px 0 0;letter-spacing:-.02em}
+.big small{font-size:.32em;font-weight:600;color:#b9bec4;letter-spacing:0}
+.sum{width:100%;border-collapse:collapse;background:#22262b;border-radius:12px;overflow:hidden}
+.sum td{padding:12px 16px;border-bottom:1px solid #33383e;vertical-align:baseline;font-size:15px;color:#c9cdd2}
+.sum tr:last-child td{border:0}
+.sum td:first-child{width:1%;white-space:nowrap;text-align:right;padding-right:4px;font:700 22px "Inter Tight",sans-serif;color:#fff}
+.sum .tot td{color:#fff;font-weight:600}.sum .tot td:first-child{color:var(--loss)}
+@media(max-width:480px){.sum td{padding:10px 12px}.sum td:first-child{font-size:19px}}
+.old{margin:10px 0 0;font-size:15px;color:#c9cdd2}
+.shift h2{font-size:22px;margin:0 0 6px}
+.shift label{font-size:15px;color:#dfe2e5}
+input[type=range]{width:100%;accent-color:#5fa2ff;min-height:44px}
+.save{font-size:15px;color:#dfe2e5;margin:0}
+.save b{color:#7fc0ff;font-size:18px}
+.warn{background:rgba(255,90,67,.15);color:#ffb3a8;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.cta{background:var(--sun);color:#15140c;border-radius:14px;padding:18px;display:grid;gap:10px}
+.cta h3{margin:0;font-size:20px}
+.cta p{margin:0;font-size:15px}
+.cta a{justify-self:start;background:#15140c;color:#fff;font-weight:600;text-decoration:none;border-radius:10px;padding:11px 18px;min-height:44px}
+.acts button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a3f45;background:transparent;color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--self);outline-offset:2px}
+.notes{padding:8px 0 40px}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;gap:8px 24px;flex-wrap:wrap;align-items:center}
+footer b{color:var(--ink);font-weight:600}
+footer a{color:var(--self);min-height:44px;display:inline-flex;align-items:center}
+.notes .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.notes h3{font-size:18px;margin:0 0 8px}
+.notes ul{padding-left:18px;margin:0}
+.notes li,.notes p{font-size:15px;color:var(--mute)}
+.notes a{color:var(--self)}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.flow{stroke-dasharray:6 6;animation:flow 1s linear infinite}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap top">
+<div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="6" fill="currentColor"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M13 1.5v3M13 21.5v3M1.5 13h3M21.5 13h3M4.9 4.9l2.1 2.1M19 19l2.1 2.1M4.9 21.1 7 19M19 7l2.1-2.1"/></svg>Solar Self-Use Pack</div>
+<div class="langs" role="group" aria-label="Language" id="langs"></div>
+</div>
+<div class="wrap hero">
+<div><h1 data-t="title"></h1><p data-t="intro"></p></div>
+<div class="pic"><svg viewBox="0 0 520 300" role="img" aria-labelledby="picT"><title id="picT" data-t="picAlt"></title>
+<circle cx="62" cy="56" r="34" fill="#fff3c4"/><circle cx="62" cy="56" r="24" fill="#ff9d00"/>
+<path stroke="#ff9d00" stroke-width="5" stroke-linecap="round" d="M62 8V2M62 110v-6M14 56H8M116 56h-6M28 22l-5-5M101 95l-5-5M28 90l-5 5M101 22l-5-5"/>
+<rect x="126" y="170" width="180" height="92" fill="#fffdf6" stroke="#15171a" stroke-width="3"/>
+<path d="M108 172l32-62h152l32 62z" fill="#2b2f36" stroke="#15171a" stroke-width="3" stroke-linejoin="round"/>
+<g fill="#1e4fa3" stroke="#9ec1ff" stroke-width="1.5">
+<path d="M150 122h30l-6 20h-30zM186 122h30l-3 20h-30zM222 122h30v20h-30zM258 122h30l3 20h-30z"/>
+<path d="M143 146h30l-6 20h-30zM180 146h30l-3 20h-30zM217 146h30v20h-30zM254 146h30l3 20h-30z"/>
+</g>
+<rect x="198" y="212" width="36" height="50" fill="#15171a"/>
+<rect x="146" y="192" width="34" height="30" fill="#9ec1ff" stroke="#15171a" stroke-width="3"/>
+<rect x="252" y="192" width="34" height="30" fill="#9ec1ff" stroke="#15171a" stroke-width="3"/>
+<path class="flow" d="M163 170v20" fill="none" stroke="#1d6fd6" stroke-width="4"/>
+<path class="flow" d="M290 118C340 70 400 80 446 104" fill="none" stroke="#d4321c" stroke-width="4"/>
+<g class="k" stroke-width="3" fill="none" stroke-linejoin="round"><path d="M430 262l22-152 22 152M438 214h28M434 240h36M418 140h68M452 110l-34 30M452 110l34 30M452 110V98M444 140l14 50M460 140l-14 50"/></g>
+<text x="372" y="66" fill="#c22a14" text-anchor="middle" data-t="picExport"></text>
+<text x="216" y="290" fill="#1d6fd6" text-anchor="middle" data-t="picSelf"></text>
+<text x="452" y="290" class="kt" text-anchor="middle" data-t="picGrid"></text>
+<path class="k" d="M0 262h520" stroke-width="3"/>
+</svg></div>
+</div>
+</header>
+
+<main><div class="wrap">
+<section class="card">
+<form id="f" autocomplete="off">
+<p class="sample"><span id="sampleNote" data-t="sample"></span><button type="button" class="link" id="reset" data-t="reset"></button></p>
+<div class="f"><label for="imp" data-t="impL"></label><div class="in"><span>€</span><input id="imp" inputmode="decimal"><span data-t="perKwh"></span></div>
+<details class="help"><summary data-t="where"></summary><p data-t="impH"></p></details></div>
+<div class="f"><label for="fit" data-t="fitL"></label><div class="in"><span>€</span><input id="fit" inputmode="decimal"><span data-t="perKwh"></span></div>
+<details class="help"><summary data-t="where"></summary><p data-t="fitH"></p></details></div>
+<div class="f"><label for="exp" data-t="expL"></label><div class="in"><input id="exp" inputmode="decimal"><span>kWh</span></div>
+<details class="help"><summary data-t="where"></summary><p data-t="expH"></p></details></div>
+<details class="more"><summary data-t="more"></summary><div>
+<div class="f"><label for="fee" data-t="feeL"></label><div class="in"><span>€</span><input id="fee" inputmode="decimal"><span data-t="perKwh"></span></div><details class="help"><summary data-t="where"></summary><p data-t="feeH"></p></details></div>
+<div class="f"><label for="fix" data-t="fixL"></label><div class="in"><span>€</span><input id="fix" inputmode="decimal"><span data-t="perYear"></span></div><details class="help"><summary data-t="where"></summary><p data-t="fixH"></p></details></div>
+<div class="f"><label for="buy" data-t="buyL"></label><div class="in"><input id="buy" inputmode="decimal"><span>kWh</span></div><details class="help"><summary data-t="where"></summary><p data-t="buyH"></p></details></div>
+</div></details>
+<p class="private" data-t="private"></p>
+</form>
+</section>
+
+<section class="card res" aria-live="polite">
+<div><p class="lab" data-t="resL"></p><div class="big" id="loss">—</div></div>
+<div id="split"></div>
+<p class="warn" id="warn" hidden></p>
+<div class="shift"><h2 data-t="shiftT"></h2><label for="shift" id="shiftL"></label><input type="range" id="shift" min="0" max="100" step="5" value="30"><p class="save" id="save"></p></div>
+<div class="cta"><h3 data-t="ctaT"></h3><p data-t="ctaP"></p><a id="ctaA" href="#" data-t="ctaB"></a></div>
+<div class="acts"><button type="button" id="copy" data-t="copy"></button></div>
+</section>
+</div></main>
+
+<section class="notes"><div class="wrap">
+<div><h3 data-t="n1T"></h3><ul id="n1"></ul></div>
+<div><h3 data-t="n2T"></h3><ul id="n2"></ul></div>
+<div><h3 data-t="n3T"></h3><ul id="n3"></ul><p><span data-t="src"></span> <a href="https://www.rijksoverheid.nl/onderwerpen/energie-thuis/salderingsregeling">Rijksoverheid</a>, <a href="https://solarmagazine.nl/nieuws-zonne-energie/i44687/eigenaren-zonnepanelen-weten-eindelijk-waar-ze-aan-toe-zijn-terugleverkosten-moeten-vanaf-2027-per-kilowattuur-op-factuur">Solar Magazine</a>. <span data-t="advice"></span></p></div>
+</div></section>
+
+<footer><div class="wrap"><span><span data-t="by"></span> <b>Lucía Pardo Pérez</b></span><a href="mailto:luciapardo.builds@gmail.com">luciapardo.builds@gmail.com</a><a href="https://github.com/Luciapp20">GitHub</a></div></footer>
+
+<script>
+{
+// Waitlist forms (Tally): Dutch form for NL, English for the rest.
+const WAITLIST_URL={en:'https://tally.so/r/M1AjxE',nl:'https://tally.so/r/peLYgP',es:'https://tally.so/r/M1AjxE'};
+
+const T={
+en:{name:'English',by:'Made by',loc:'en-IE',doc:'Feed-in loss calculator',title:'How much do you lose by sending solar power to the grid?',intro:'Net metering (saldering) ends on 1 January 2027. From then on, every kWh you export earns less than a kWh you buy costs. Fill in three numbers from your energy contract and see what it costs you each year.',picAlt:'A house with solar panels. Part of the power is used at home, the rest goes to the grid.',picExport:'Export',picSelf:'Self-use',picGrid:'Grid',sample:'Example numbers. Replace them with your own.',reset:'Reset',perKwh:'per kWh',perYear:'per year',where:'Where do I find this?',
+impL:'Price you pay per kWh',impH:'Supply rate including energy tax and VAT (leveringstarief incl. energiebelasting en btw). It is on your contract or tariff sheet. This is what you avoid paying for every kWh of solar power you use yourself.',
+fitL:'Feed-in compensation per kWh',fitH:'What your supplier pays you for every kWh you export (terugleververgoeding). It is on your contract or tariff sheet.',
+expL:'kWh exported per year',expH:'On your annual statement (jaarafrekening) under teruglevering: add normal and off-peak together. In Home Assistant: Energy dashboard, returned to grid.',
+more:'Feed-in costs and 2026 comparison (optional)',feeL:'Feed-in costs per kWh',feeH:'Terugleverkosten. From 2027 your invoice must show them per kWh. Leave 0 if your supplier charges none.',fixL:'Fixed feed-in costs per year',fixH:'Only if your supplier charges a fixed yearly amount or a bracket, instead of or on top of a price per kWh.',buyL:'kWh bought from the grid per year',buyH:'Used to compare with net metering in 2026. On your annual statement under levering. Leave empty to skip.',
+private:'Your numbers stay in your browser. Nothing is sent anywhere.',resL:'You lose each year',yr:'/ year',
+rWorth:'You would save this if you used these {E} kWh yourself',rGot:'Your supplier pays you this for exporting them',rGotFee:'Your supplier pays you this for exporting them, minus feed-in costs',rLoss:'What you lose',
+old:'In 2026, with net metering, you lost {v} on the same kWh.',
+shiftT:'What if you use part of it yourself?',shiftL:'Energy you use yourself instead of exporting: {p}%',save:'If you use {k} kWh yourself instead of exporting them (for example by running the dishwasher, washing machine or an electric water heater at midday), you save {e} a year.',save0:'Move the slider to see what using more of your own solar power saves.',
+ctaT:'Automate it with Home Assistant',ctaP:'The Solar Self-Use Pack switches appliances on when you have spare solar power and shows your losses live on a dashboard.',ctaB:'Join the waitlist',
+copy:'Copy result',copied:'Copied',noCopy:'Copy not allowed here',empty:'Fill in your price and yearly export.',warnNeg:'Your feed-in costs are higher than your compensation: every kWh you export costs you money.',warnHigh:'Your compensation is higher than your electricity price. Check that the price includes energy tax and VAT.',
+n1T:'How it is calculated',n1:['Net per exported kWh = compensation − feed-in costs per kWh.','Loss per exported kWh = your price − net per exported kWh.','Yearly loss = exported kWh × loss per kWh + fixed feed-in costs.','Saving = kWh you use yourself instead × loss per kWh.','2026: exports up to what you bought were offset at the full price, the rest earned the compensation.'],
+n2T:'Assumptions',n2:['One average price per kWh. On a dynamic contract, use your average price during sunny hours.','Fixed feed-in costs stay the same when you export less.','The 2026 comparison leaves out feed-in costs, which many suppliers already charged.','The fixed energy tax reduction (heffingskorting) does not change, so it is left out.'],
+n3T:'Rules from 2027',n3:['Net metering ends on 1 January 2027.','Until 2030 the compensation must be at least 50% of the supply rate without taxes.','Suppliers may only charge reasonable feed-in costs and must show them per kWh on the invoice.'],src:'Sources:',advice:'This is an estimate, not financial advice.',
+sum:'My solar export loss\nPrice: {imp}/kWh, compensation: {fit}/kWh, feed-in costs: {fee}/kWh\nExported: {E} kWh/year\nLoss: {loss} per year ({lpk} per kWh)'},
+nl:{name:'Nederlands',by:'Gemaakt door',loc:'nl-NL',doc:'Verliescalculator teruglevering',title:'Hoeveel verlies je door zonnestroom terug te leveren?',intro:'De salderingsregeling stopt op 1 januari 2027. Daarna levert elke kWh die je teruglevert minder op dan een kWh die je koopt kost. Vul drie getallen van je energiecontract in en zie wat dat je per jaar kost.',picAlt:'Een huis met zonnepanelen. Een deel van de stroom gebruik je zelf, de rest gaat naar het net.',picExport:'Teruglevering',picSelf:'Eigen verbruik',picGrid:'Net',sample:'Voorbeeldgetallen. Vervang ze door je eigen getallen.',reset:'Herstellen',perKwh:'per kWh',perYear:'per jaar',where:'Waar vind ik dit?',
+impL:'Wat je betaalt per kWh',impH:'Leveringstarief inclusief energiebelasting en btw. Dit staat op je contract of tarievenblad. Dit bedrag bespaar je op elke kWh zonnestroom die je zelf gebruikt.',
+fitL:'Terugleververgoeding per kWh',fitH:'Wat je leverancier je betaalt voor elke kWh die je teruglevert. Dit staat op je contract of tarievenblad.',
+expL:'Teruggeleverde kWh per jaar',expH:'Op je jaarafrekening bij teruglevering: tel normaal en dal bij elkaar op. In Home Assistant: Energie-dashboard, teruglevering aan het net.',
+more:'Terugleverkosten en vergelijking met 2026 (optioneel)',feeL:'Terugleverkosten per kWh',feeH:'Vanaf 2027 moet je factuur ze per kWh tonen. Laat op 0 staan als je leverancier geen terugleverkosten rekent.',fixL:'Vaste terugleverkosten per jaar',fixH:'Alleen als je leverancier een vast bedrag of een staffel per jaar rekent, in plaats van of bovenop een prijs per kWh.',buyL:'Afgenomen kWh per jaar',buyH:'Om te vergelijken met salderen in 2026. Staat op je jaarafrekening bij levering. Laat leeg om over te slaan.',
+private:'Je getallen blijven in je browser. Er wordt niets verstuurd.',resL:'Je verliest per jaar',yr:'/ jaar',
+rWorth:'Dit bespaar je als je deze {E} kWh zelf gebruikt',rGot:'Dit betaalt je leverancier je voor de teruglevering',rGotFee:'Dit betaalt je leverancier je voor de teruglevering, min terugleverkosten',rLoss:'Wat je verliest',
+old:'In 2026, met salderen, verloor je {v} op dezelfde kWh.',
+shiftT:'En als je een deel zelf gebruikt?',shiftL:'Stroom die je zelf gebruikt in plaats van teruglevert: {p}%',save:'Als je {k} kWh zelf gebruikt in plaats van teruglevert (bijvoorbeeld door de vaatwasser, wasmachine of een elektrische boiler midden op de dag te laten draaien), bespaar je {e} per jaar.',save0:'Verschuif de schuifregelaar om te zien wat meer eigen verbruik oplevert.',
+ctaT:'Automatiseer het met Home Assistant',ctaP:'Het Solar Self-Use Pack zet apparaten aan als je zonnestroom over hebt en toont je verlies live op een dashboard.',ctaB:'Zet me op de wachtlijst',
+copy:'Resultaat kopiëren',copied:'Gekopieerd',noCopy:'Kopiëren is hier niet toegestaan',empty:'Vul je stroomprijs en teruglevering per jaar in.',warnNeg:'Je terugleverkosten zijn hoger dan je vergoeding: elke kWh die je teruglevert kost je geld.',warnHigh:'Je vergoeding is hoger dan je stroomprijs. Controleer of de prijs inclusief energiebelasting en btw is.',
+n1T:'Zo wordt het berekend',n1:['Netto per teruggeleverde kWh = vergoeding − terugleverkosten per kWh.','Verlies per teruggeleverde kWh = je stroomprijs − netto per teruggeleverde kWh.','Verlies per jaar = teruggeleverde kWh × verlies per kWh + vaste terugleverkosten.','Besparing = kWh die je zelf gaat gebruiken × verlies per kWh.','2026: teruglevering tot je eigen afname werd verrekend tegen de volle prijs, de rest kreeg de vergoeding.'],
+n2T:'Aannames',n2:['Eén gemiddelde prijs per kWh. Met een dynamisch contract gebruik je je gemiddelde prijs tijdens zonnige uren.','Vaste terugleverkosten blijven gelijk als je minder teruglevert.','De vergelijking met 2026 laat terugleverkosten weg, die veel leveranciers toen al rekenden.','De vaste vermindering energiebelasting verandert niet en telt daarom niet mee.'],
+n3T:'Regels vanaf 2027',n3:['De salderingsregeling stopt op 1 januari 2027.','Tot 2030 moet de vergoeding minstens 50% van het kale leveringstarief zijn.','Leveranciers mogen alleen redelijke terugleverkosten rekenen en moeten die per kWh op de factuur tonen.'],src:'Bronnen:',advice:'Dit is een schatting, geen financieel advies.',
+sum:'Mijn verlies door teruglevering\nPrijs: {imp}/kWh, vergoeding: {fit}/kWh, terugleverkosten: {fee}/kWh\nTeruggeleverd: {E} kWh/jaar\nVerlies: {loss} per jaar ({lpk} per kWh)'},
+es:{name:'Español',by:'Hecho por',loc:'es-ES',doc:'Calculadora de pérdidas por vertido',title:'¿Cuánto pierdes al verter tu energía solar a la red?',intro:'La compensación de excedentes (saldering) termina el 1 de enero de 2027. A partir de entonces, cada kWh que viertes a la red te da menos de lo que cuesta un kWh que compras. Rellena tres datos de tu contrato de luz y mira lo que te cuesta al año.',picAlt:'Una casa con placas solares. Parte de la energía se usa en casa y el resto va a la red.',picExport:'Vertido',picSelf:'Autoconsumo',picGrid:'Red',sample:'Números de ejemplo. Cámbialos por los tuyos.',reset:'Restablecer',perKwh:'por kWh',perYear:'al año',where:'¿Dónde lo encuentro?',
+impL:'Lo que pagas por kWh',impH:'Precio de suministro con impuesto de la energía e IVA (leveringstarief incl. energiebelasting en btw). Está en tu contrato o en la hoja de tarifas. Es lo que te ahorras por cada kWh solar que usas tú.',
+fitL:'Compensación por kWh vertido',fitH:'Lo que te paga tu compañía por cada kWh que viertes a la red (terugleververgoeding). Está en tu contrato o en la hoja de tarifas.',
+expL:'kWh vertidos al año',expH:'En tu factura anual (jaarafrekening), en teruglevering: suma la tarifa normal y la reducida. En Home Assistant: panel de Energía, devuelto a la red.',
+more:'Costes de vertido y comparación con 2026 (opcional)',feeL:'Costes de vertido por kWh',feeH:'Terugleverkosten. Desde 2027 la factura tiene que mostrarlos por kWh. Déjalo en 0 si tu compañía no los cobra.',fixL:'Costes de vertido fijos al año',fixH:'Solo si tu compañía cobra una cantidad fija o por tramos al año, en lugar de un precio por kWh o además de él.',buyL:'kWh comprados a la red al año',buyH:'Sirve para comparar con la compensación de 2026. Está en tu factura anual, en levering. Déjalo vacío para no compararlo.',
+private:'Tus datos se quedan en tu navegador. No se envía nada.',resL:'Pierdes al año',yr:'/ año',
+rWorth:'Lo que te ahorrarías si usaras tú esos {E} kWh',rGot:'Lo que te paga tu compañía por verterlos',rGotFee:'Lo que te paga tu compañía por verterlos, menos los costes de vertido',rLoss:'Lo que pierdes',
+old:'En 2026, con la compensación de excedentes, por esos mismos kWh perdías {v}.',
+shiftT:'¿Y si usas tú parte de esa energía?',shiftL:'Energía que usas tú en vez de verterla: {p} %',save:'Si usas tú {k} kWh en vez de verterlos (por ejemplo, poniendo el lavavajillas, la lavadora o un termo eléctrico a mediodía), ahorras {e} al año.',save0:'Mueve el control para ver cuánto ahorras usando tú más energía solar.',
+ctaT:'Automatízalo con Home Assistant',ctaP:'El Solar Self-Use Pack enciende aparatos cuando te sobra energía solar y te muestra las pérdidas en directo en un panel.',ctaB:'Apúntame a la lista de espera',
+copy:'Copiar resultado',copied:'Copiado',noCopy:'Aquí no se puede copiar',empty:'Rellena tu precio y los kWh vertidos al año.',warnNeg:'Tus costes de vertido son mayores que la compensación: cada kWh que viertes te cuesta dinero.',warnHigh:'La compensación es mayor que tu precio de la luz. Comprueba que el precio incluye impuestos e IVA.',
+n1T:'Cómo se calcula',n1:['Neto por kWh vertido = compensación − costes de vertido por kWh.','Pérdida por kWh vertido = tu precio − neto por kWh vertido.','Pérdida al año = kWh vertidos × pérdida por kWh + costes fijos de vertido.','Ahorro = kWh que pasas a usar tú × pérdida por kWh.','2026: lo vertido hasta lo que comprabas se descontaba al precio completo; el resto recibía la compensación.'],
+n2T:'Supuestos',n2:['Un precio medio por kWh. Con un contrato dinámico, usa tu precio medio en las horas de sol.','Los costes fijos de vertido no cambian si viertes menos.','La comparación con 2026 no incluye los costes de vertido, que muchas compañías ya cobraban.','La reducción fija del impuesto de la energía (heffingskorting) no cambia, así que no se incluye.'],
+n3T:'Normas desde 2027',n3:['La compensación de excedentes termina el 1 de enero de 2027.','Hasta 2030 la compensación tiene que ser al menos el 50 % del precio de suministro sin impuestos.','Las compañías solo pueden cobrar costes de vertido razonables y deben mostrarlos por kWh en la factura.'],src:'Fuentes:',advice:'Es una estimación, no un consejo financiero.',
+sum:'Lo que pierdo al verter energía solar\nPrecio: {imp}/kWh, compensación: {fit}/kWh, costes de vertido: {fee}/kWh\nVertido: {E} kWh/año\nPérdida: {loss} al año ({lpk} por kWh)'}
+};
+const ids=['imp','fit','exp','fee','fix','buy'];
+const def={imp:.30,fit:.07,exp:2500,fee:.02,fix:0,buy:3000};
+const KEY='feedInLossCalc.v2';
+const $=id=>document.getElementById(id);
+let lang='en',summary='';
+const L=()=>T[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
+const num=v=>{v=String(v).trim().replace(/\s/g,'');if(v==='')return NaN;if(v.includes(',')&&!v.includes('.'))v=v.replace(',','.');else v=v.replace(/,/g,'');return Number(v)};
+const eur=(x,d=0)=>new Intl.NumberFormat(L().loc,{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
+const n0=x=>new Intl.NumberFormat(L().loc,{maximumFractionDigits:0}).format(x);
+const inFmt=x=>{const s=x>0&&x<1?x.toFixed(2):String(x);return lang==='en'?s:s.replace('.',',')};
+
+function store(){try{const s={lang,shift:$('shift').value};for(const k of ids)s[k]=$(k).value;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+
+function setLang(l){
+ lang=T[l]?l:'en';
+ document.documentElement.lang=lang;
+ document.title=L().doc;
+ for(const el of document.querySelectorAll('[data-t]'))el.textContent=L()[el.dataset.t];
+ for(const n of ['n1','n2','n3'])$(n).innerHTML=L()[n].map(t=>`<li>${esc(t)}</li>`).join('');
+ $('langs').innerHTML=Object.keys(T).map(k=>`<button type="button" data-l="${k}" aria-pressed="${k===lang}" lang="${k}" title="${T[k].name}">${k.toUpperCase()}</button>`).join('');
+ $('ctaA').href=WAITLIST_URL[lang]||WAITLIST_URL.en;
+ for(const k of ids){if(num($(k).value)===def[k])$(k).value=inFmt(def[k])}
+ calc();
+}
+
+function calc(){
+ const g=k=>num($(k).value);
+ const imp=g('imp'),fit=g('fit')||0,E=g('exp'),fee=g('fee')||0,fix=g('fix')||0,buy=g('buy'),sh=Number($('shift').value)/100;
+ $('sampleNote').style.visibility=ids.every(k=>g(k)===def[k])?'visible':'hidden';
+ $('shiftL').textContent=fill(L().shiftL,{p:Math.round(sh*100)});
+ if(!(imp>0)||!(E>=0)){$('loss').textContent='—';$('split').innerHTML=`<h3>${esc(L().empty)}</h3>`;$('save').textContent='';$('warn').hidden=true;summary='';return}
+ const net=fit-fee,lpk=imp-net,loss=E*lpk+fix,got=E*net-fix,worth=E*imp,sv=E*sh*lpk;
+ $('loss').innerHTML=`${esc(eur(loss))} <small>${esc(L().yr)}</small>`;
+ const fees=fee||fix;
+ let old='';
+ if(!isNaN(buy)&&buy>=0){const ov=Math.min(E,buy)*imp+Math.max(0,E-buy)*fit;old=`<p class="old">${esc(fill(L().old,{v:eur(Math.max(0,worth-ov))}))}</p>`}
+ $('split').innerHTML=`<table class="sum"><tr><td>${esc(eur(worth))}</td><td>${esc(fill(L().rWorth,{E:n0(E)}))}</td></tr><tr><td>− ${esc(eur(got))}</td><td>${esc(fees?L().rGotFee:L().rGot)}</td></tr><tr class="tot"><td>= ${esc(eur(loss))}</td><td>${esc(L().rLoss)}</td></tr></table>${old}`;
+ const w=[];if(net<0)w.push(L().warnNeg);if(fit>imp)w.push(L().warnHigh);
+ $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+ $('save').innerHTML=sh?fill(esc(L().save),{k:esc(n0(E*sh)),e:`<b>${esc(eur(sv))}</b>`}):esc(L().save0);
+ summary=fill(L().sum,{imp:eur(imp,3),fit:eur(fit,3),fee:eur(fee,3),E:n0(E),loss:eur(loss),lpk:eur(lpk,2)});
+}
+
+for(const k of [...ids,'shift'])$(k).addEventListener('input',()=>{calc();store()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b){setLang(b.dataset.l);store();try{history.replaceState(null,'','#'+lang)}catch(_){}}});
+$('reset').addEventListener('click',()=>{for(const k of ids)$(k).value=inFmt(def[k]);$('shift').value=30;calc();store()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(summary);b.textContent=L().copied}catch(e){b.textContent=L().noCopy}setTimeout(()=>b.textContent=L().copy,1800)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(T[h]&&h!==lang){setLang(h);store()}});
+
+const s=restore(),h=location.hash.slice(1),nav=(navigator.language||'en').slice(0,2);
+lang=T[h]?h:(s&&T[s.lang])?s.lang:T[nav]?nav:'en';
+for(const k of ids)$(k).value=s&&s[k]!=null?s[k]:inFmt(def[k]);
+if(s&&s.shift!=null)$('shift').value=s.shift;
+setLang(lang);
+}
+</script>
+</body>
+</html>
